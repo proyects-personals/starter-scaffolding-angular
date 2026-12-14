@@ -196,6 +196,7 @@ src/app/presentation/<feature>/
    de accesibilidad del template.
 12. **Quality gates**: `npm run lint`, `npx tsc -p tsconfig.app.json
    --noEmit`, `npm test` and `npm run build` must pass.
-13. **Dependencies install with `npm install` locally and `npm ci` in CI**:
-    the repo versions `package-lock.json`, so `npm ci` works in CI. Never
-    edit `package-lock.json` by hand.
+13. **Dependencies install with `npm install` (never `npm ci`)**: the repo
+    does NOT commit `package-lock.json` (it is gitignored), so `npm ci`
+    fails without a lockfile. Never commit or regenerate
+    `package-lock.json`.
