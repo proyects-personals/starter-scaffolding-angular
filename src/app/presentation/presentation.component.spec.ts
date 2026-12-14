@@ -1,18 +1,19 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { Presentation } from './presentation.component';
 import { provideRouter } from '@angular/router';
 
-describe('Presentation Component', () => {
-  let component: Presentation;
-  let fixture: ComponentFixture<Presentation>;
+import { PresentationComponent } from './presentation.component';
+
+describe('PresentationComponent', () => {
+  let component: PresentationComponent;
+  let fixture: ComponentFixture<PresentationComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Presentation],
+      imports: [PresentationComponent],
       providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Presentation);
+    fixture = TestBed.createComponent(PresentationComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

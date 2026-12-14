@@ -1,0 +1,61 @@
+name: Deploy Preview (develop)
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-develop
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compilar sitio de preview
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build preview
+        run: npx ng build --base-href "/starter-scaffolding-angular/preview/"
+
+      - name: Copy 404 fallback for SPA routing
+        run: cp dist/starter-scaffolding-angular/browser/index.html dist/starter-scaffolding-angular/browser/404.html
+
+      - name: Disable Jekyll processing
+        run: touch dist/starter-scaffolding-angular/browser/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/starter-scaffolding-angular/browser
+
+  deploy:
+    name: Publicar en GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
