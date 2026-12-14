@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   lint:
+    name: ESLint y Prettier
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -19,16 +20,16 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          
+          node-version: 22
+
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run ESLint
         run: |
           mkdir -p reports
-          npm run lint -- -f html -o reports/eslint-report.html || true
-          npm run lint
+          npx ng lint --format html --output-file reports/eslint-report.html --force || true
+          npx ng lint --max-warnings 0
 
       - name: Run Prettier check
         run: npm run format:check

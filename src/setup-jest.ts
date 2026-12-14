@@ -1,13 +1,12 @@
-import 'zone.js';
-import 'zone.js/testing';
-
 import { getTestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 
+// Angular 22 zoneless: sin zone.js ni zone.js/testing; TestBed usa el
+// scheduler zoneless (provideZonelessChangeDetection) por defecto.
 getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 
 /**
- * Mocks básicos del DOM
+ * Mocks basicos del DOM
  */
 Object.defineProperty(window, 'CSS', { value: null });
 
