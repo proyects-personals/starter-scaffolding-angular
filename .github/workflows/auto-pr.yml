@@ -159,17 +159,8 @@ jobs:
             // Seccion de despliegue: el preview del PR vive en Netlify
             // (deploy-preview-<numero>--<sitio>.netlify.app, generado por el
             // bot de Netlify en cada push al PR) y se puede visitar de
-            // inmediato. Pages solo publica tras el merge (push a main).
-            const baseRef = prData.base.ref;
+            // inmediato.
             const netlifyPreviewUrl = `https://deploy-preview-${pr.number}--starter-scaffolding-angular.netlify.app/`;
-            const pagesUrl =
-              "https://proyects-personals.github.io/starter-scaffolding-angular/";
-            const deployLink =
-              baseRef === "main"
-                ? pagesUrl
-                : baseRef === "develop"
-                  ? `${pagesUrl}preview/`
-                  : null;
 
             // Preview de Netlify del PR: se consulta el ultimo comentario del
             // bot para confirmar que el deploy preview ya esta listo.
@@ -206,65 +197,13 @@ jobs:
 
             let deploySection = "";
             if (netlifyReady || netlifyLogUrl) {
-              const previewLine = netlifyReady
-                ? `- **Ver el sitio de este PR**: [Deploy Preview de Netlify](${netlifyPreviewUrl})`
-                : `- Preview de Netlify en construccion: [log del deploy](${netlifyLogUrl})`;
-              const parts = [
+              deploySection = [
                 "",
                 "## 🚀 Despliegue",
-                previewLine,
-              ];
-              if (deployLink) {
-                parts.push(
-                  `- Tras el merge, el sitio queda en Pages: [sitio](${deployLink})`,
-                );
-              }
-              deploySection = parts.join("\n");
-            } else if (deployLink) {
-              // Los deploys de Pages corren en push a la rama base, no en el
-              // PR, asi que se consulta el ultimo run completado del workflow
-              // de Pages (publica / para main y /preview/ para develop).
-              const deployWorkflow =
-                baseRef === "main" ? "deploy-main.yml" : "deploy-develop.yml";
-              let deployStatus = null;
-              let deployRunUrl = deployLink;
-              try {
-                const { data: runsData } =
-                  await github.rest.actions.listWorkflowRuns({
-                    owner: context.repo.owner,
-                    repo: context.repo.repo,
-                    workflow_id: deployWorkflow,
-                    branch: baseRef,
-                    per_page: 5,
-                  });
-                const run = runsData.workflow_runs.find(
-                  (r) => r.status === "completed",
-                );
-                if (run) {
-                  deployStatus = run.conclusion;
-                  deployRunUrl = run.html_url;
-                }
-              } catch (error) {
-                core.warning(
-                  `No se pudo consultar el despliegue: ${error.message}`,
-                );
-              }
-
-              if (deployStatus) {
-                deploySection = [
-                  "",
-                  "## 🚀 Despliegue",
-                  deployStatus === "success"
-                    ? `El ultimo despliegue de \`${baseRef}\` fue exitoso: [ver run](${deployRunUrl}) - [sitio](${deployLink})`
-                    : `Ultimo despliegue de \`${baseRef}\`: \`${deployStatus}\` - [ver run](${deployRunUrl}) - [sitio](${deployLink})`,
-                ].join("\n");
-              } else {
-                deploySection = [
-                  "",
-                  "## 🚀 Despliegue",
-                  `Aun no hay despliegues registrados para \`${baseRef}\`. Se ejecutara al hacer push a la rama base: [sitio](${deployLink})`,
-                ].join("\n");
-              }
+                netlifyReady
+                  ? `- **Ver el sitio de este PR**: [Deploy Preview de Netlify](${netlifyPreviewUrl})`
+                  : `- Preview de Netlify en construccion: [log del deploy](${netlifyLogUrl})`,
+              ].join("\n");
             }
 
             // Etiquetas actuales del PR (aplicadas por pr-labels.yml o a mano).
