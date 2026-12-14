@@ -28,6 +28,7 @@ describe('GuideScreenComponent', () => {
   });
 
   it('deberia exponer los pasos del patron de pages', () => {
-    expect(component.steps().length).toBe(4);
+    const steps: () => string[] = component['steps'];
+    expect(steps().length).toBe(4);
   });
 });
