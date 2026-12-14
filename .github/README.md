@@ -104,7 +104,7 @@ Requisito de configuracion (ya aplicado): Settings → Pages → Source: **GitHu
 - **Workflows**: un workflow por concern, con nombre descriptivo y `concurrency` para cancelar runs redundantes. Los nombres de job coinciden con `CI_CHECK_NAMES` de `auto-pr.yml` para el checklist del PR.
 - **Regla de Git**: el agente nunca ejecuta `git commit` ni `git push`; deja el working tree listo y sugiere los comandos.
 - **Documentacion de codigo**: JSDoc en exports publicos, sin caracteres especiales.
-- **Instalacion en CI**: `npm ci` (el repo versiona `package-lock.json`).
+- **Instalacion en CI**: `npm install --no-audit --no-fund` (el repo NO versiona `package-lock.json`; `npm ci` fallaria).
 
 ## Como usar las skills
 
