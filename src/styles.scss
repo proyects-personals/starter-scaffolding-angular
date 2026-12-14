@@ -1,2 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
-@import url('tailwindcss');
+/* Estilos globales: Tailwind 4 + DaisyUI como capa de componentes. */
+@use 'tailwindcss';
+@plugin 'daisyui' {
+  themes:
+    light --default,
+    dark --prefersdark;
+}
+
+/* Variante dark alineada con el darkModeSelector de PrimeNG (.app-dark) */
+@custom-variant dark (&:where(.app-dark, .app-dark *));
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}

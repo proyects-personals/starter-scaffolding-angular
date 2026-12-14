@@ -1,13 +1,15 @@
 # StarterScaffoldingAngular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.3.
+This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+
+**Requisitos:** Node.js `^22.22.3` (o `>=24.15` / `>=26`) y npm `>=8`.
 
 ## Development server
 
 To start a local development server, run:
 
 ```bash
-ng serve
+npm start
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
@@ -38,21 +40,51 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Running unit tests
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+To execute unit tests with [Jest](https://jestjs.io/) and [jest-preset-angular](https://thymikee.github.io/jest-preset-angular/), use the following command:
 
 ```bash
-ng test
+npm test
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+To run tests with coverage:
 
 ```bash
-ng e2e
+npm run test:coverage
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Linting and formatting
+
+```bash
+npm run lint        # ESLint + Angular templates
+npm run format      # Prettier (write)
+npm run format:check
+```
+
+## Deployment (GitHub Pages)
+
+The site deploys automatically via GitHub Actions:
+
+- `main` → https://proyects-personals.github.io/starter-scaffolding-angular/
+- `develop` → https://proyects-personals.github.io/starter-scaffolding-angular/preview/
+
+> **Nota:** la primera vez hay que habilitar GitHub Pages en *Settings → Pages → Source: GitHub Actions*.
+
+## CI/CD
+
+| Workflow | Disparador | Qué hace |
+|---|---|---|
+| `deploy.yml` | push/PR a `main`/`develop` | Compilación de producción |
+| `lint.yml` | push/PR a `main`/`develop` | ESLint + Prettier |
+| `test.yml` | push/PR a `main`/`develop` | Type-check + tests con cobertura |
+| `security.yml` | push/PR a `main`/`develop` | `npm audit` + paquetes desactualizados |
+| `commitlint.yml` | PR | Valida mensajes Conventional Commits |
+| `pr-labels.yml` | PR | Aplica etiquetas automáticamente |
+| `auto-pr.yml` | PR | Actualiza título, descripción y checklist del PR |
+| `deploy-main.yml` | push a `main` | Publica el sitio en GitHub Pages |
+| `deploy-develop.yml` | push a `develop` | Publica el preview en GitHub Pages |
+| `version-bump.yml` | push a `main` | Bump semántico de `package.json` |
+| `release.yml` | push a `main` | Semantic release (requiere config) |
+| `pr-lint.yml` | tras auto-pr | Valida el título del PR |
 
 ## Additional Resources
 

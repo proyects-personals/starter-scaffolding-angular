@@ -7,6 +7,11 @@ export default {
 
   moduleNameMapper: {
     '^src/(.*)$': '<rootDir>/src/$1',
+    '^@/(.*)$': '<rootDir>/src/$1',
+    '^@domain(/.*)?$': '<rootDir>/src/app/domain/index.ts',
+    '^@application(/.*)?$': '<rootDir>/src/app/application/index.ts',
+    '^@infrastructure(/.*)?$': '<rootDir>/src/app/infrastructure/index.ts',
+    '^@presentation(/.*)?$': '<rootDir>/src/app/presentation/index.ts',
   },
 
   transform: {
