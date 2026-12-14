@@ -156,8 +156,12 @@ jobs:
                 ? checkLines.join("\n")
                 : "_Los checks de CI no terminaron a tiempo; revisa la pestaña Actions._";
 
-            // Sección de despliegue: solo si ya existe un run completado.
+            // Seccion de despliegue: el preview del PR vive en Netlify
+            // (deploy-preview-<numero>--<sitio>.netlify.app, generado por el
+            // bot de Netlify en cada push al PR) y se puede visitar de
+            // inmediato. Pages solo publica tras el merge (push a main).
             const baseRef = prData.base.ref;
+            const netlifyPreviewUrl = `https://deploy-preview-${pr.number}--starter-scaffolding-angular.netlify.app/`;
             const pagesUrl =
               "https://proyects-personals.github.io/starter-scaffolding-angular/";
             const deployLink =
@@ -167,10 +171,58 @@ jobs:
                   ? `${pagesUrl}preview/`
                   : null;
 
+            // Preview de Netlify del PR: se consulta el ultimo comentario del
+            // bot para confirmar que el deploy preview ya esta listo.
+            let netlifyReady = false;
+            let netlifyLogUrl = null;
+            try {
+              const { data: comments } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                per_page: 20,
+              });
+              const botComment = [...comments]
+                .reverse()
+                .find(
+                  (c) =>
+                    c.user?.type === "Bot" &&
+                    c.body?.includes("Deploy Preview"),
+                );
+              if (botComment) {
+                netlifyReady =
+                  botComment.body.includes("Deploy Preview for") &&
+                  botComment.body.includes("ready!");
+                const logMatch = botComment.body.match(
+                  /https:\/\/app\.netlify\.com\/projects\/[^\s)]+deploys\/[^\s)]+/,
+                );
+                if (logMatch) netlifyLogUrl = logMatch[0];
+              }
+            } catch (error) {
+              core.warning(
+                `No se pudo consultar el preview de Netlify: ${error.message}`,
+              );
+            }
+
             let deploySection = "";
-            if (deployLink) {
-              // Los deploys corren en push a la rama base, no en el PR, asi
-              // que se consulta el ultimo run completado del workflow unificado
+            if (netlifyReady || netlifyLogUrl) {
+              const previewLine = netlifyReady
+                ? `- **Ver el sitio de este PR**: [Deploy Preview de Netlify](${netlifyPreviewUrl})`
+                : `- Preview de Netlify en construccion: [log del deploy](${netlifyLogUrl})`;
+              const parts = [
+                "",
+                "## 🚀 Despliegue",
+                previewLine,
+              ];
+              if (deployLink) {
+                parts.push(
+                  `- Tras el merge, el sitio queda en Pages: [sitio](${deployLink})`,
+                );
+              }
+              deploySection = parts.join("\n");
+            } else if (deployLink) {
+              // Los deploys de Pages corren en push a la rama base, no en el
+              // PR, asi que se consulta el ultimo run completado del workflow
               // de Pages (publica / para main y /preview/ para develop).
               const deployWorkflow =
                 baseRef === "main" ? "deploy-main.yml" : "deploy-develop.yml";
